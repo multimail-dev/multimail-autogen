@@ -1,0 +1,18 @@
+[project]
+name = "multimail-autogen"
+version = "0.1.0"
+description = "Microsoft AutoGen example agents that use MultiMail for email workflows"
+readme = "README.md"
+# Python must also be linked against OpenSSL >= 3.5.0 so TLS 1.3 negotiates the
+# post-quantum X25519MLKEM768 group by default. pip/uv cannot express that
+# constraint; run `python3 scripts/check_pqc_tls.py` to verify it.
+requires-python = ">=3.10"
+dependencies = [
+    "autogen-agentchat>=0.4.0",
+    "autogen-ext[openai]>=0.4.0",
+    "multimail>=0.1.0",
+    "python-dotenv>=1.0.0",
+]
+
+[tool.uv]
+package = false
