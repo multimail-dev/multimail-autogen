@@ -31,8 +31,11 @@ A two-agent team using `SelectorGroupChat`:
 1. **Install dependencies:**
 
 ```bash
-pip install -r requirements.txt
+uv sync                          # uses .python-version, pyproject.toml and uv.lock
+# or: pip install -r requirements.txt
 ```
+
+Your Python must be linked against OpenSSL 3.5.0 or newer. See [Post-quantum TLS](#post-quantum-tls-key-exchange).
 
 2. **Configure environment:**
 
@@ -72,6 +75,19 @@ MultiMail API (https://api.multimail.dev)
 AutoGen Agent
   |-- processes result, calls next tool or responds
 ```
+
+## Post-quantum TLS (key exchange)
+
+`api.multimail.dev` and `api.openai.com` both accept the hybrid `X25519MLKEM768` key exchange over TLS 1.3. Python's `ssl` module, and `httpx` on top of it, uses that group by default when Python is linked against **OpenSSL 3.5.0 or newer**. No code changes are needed. On OpenSSL 3.0.x, or the LibreSSL in macOS system Python, the connection silently falls back to classical X25519.
+
+Python 3.10+ is required. Check which OpenSSL your interpreter uses:
+
+```bash
+python3 scripts/check_pqc_tls.py           # exits 1 if OpenSSL < 3.5.0
+python3 scripts/check_pqc_tls.py --probe   # also runs a TLS 1.3 handshake against both APIs
+```
+
+If the check fails, `uv python install 3.12` gives you a CPython build that bundles OpenSSL 3.5+, and `uv sync` uses it through `.python-version`. Python versions before 3.15 cannot report the negotiated group, so `--probe` prints a matching `openssl s_client` command to confirm it.
 
 ## Compliance
 
